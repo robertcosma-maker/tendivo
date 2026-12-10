@@ -348,7 +348,27 @@ f.addEventListener('submit',function(ev){
   ev.preventDefault();
   msg.textContent='Skickar…';
   fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
-    .then(function(r){if(r.ok){f.reset();msg.textContent='Tack! Vi återkommer till er.';}else{msg.textContent='Något gick fel. Försök igen.';}})
+    .then(function(r){
+  if(r.ok){
+
+    // Registrera en kundförfrågan i Google Analytics
+    // endast om besökaren godkänt statistik.
+    if (
+      localStorage.getItem('tendivo_cookie_choice') === 'yes' &&
+      typeof window.gtag === 'function'
+    ) {
+      window.gtag('event', 'generate_lead', {
+        method: 'contact_form'
+      });
+    }
+
+    f.reset();
+    msg.textContent = 'Tack! Vi återkommer till er.';
+
+  } else {
+    msg.textContent = 'Något gick fel. Försök igen.';
+  }
+})
     .catch(function(){msg.textContent='Något gick fel. Försök igen.';});
 });
 </script>
